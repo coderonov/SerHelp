@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Top rack -->
+    <path android:pathData="M4,3h16c0.55,0 1,0.45 1,1v4c0,0.55 -0.45,1 -1,1H4C3.45,9 3,8.55 3,8V4C3,3.45 3.45,3 4,3z"
+        android:strokeWidth="1.5" android:strokeColor="#38BDF8" android:fillColor="#1538BDF8"/>
+    <!-- Bottom rack -->
+    <path android:pathData="M4,13h16c0.55,0 1,0.45 1,1v4c0,0.55 -0.45,1 -1,1H4C3.45,19 3,18.55 3,18V14C3,13.45 3.45,13 4,13z"
+        android:strokeWidth="1.5" android:strokeColor="#38BDF8" android:fillColor="#1538BDF8"/>
+    <!-- LED dots -->
+    <path android:fillColor="#4ADE80" android:pathData="M6.5,6m-1,0a1,1 0,1 1,2 0a1,1 0,1 1,-2 0"/>
+    <path android:fillColor="#4ADE80" android:pathData="M6.5,16m-1,0a1,1 0,1 1,2 0a1,1 0,1 1,-2 0"/>
+    <!-- Connection line -->
+    <path android:pathData="M12,9v4" android:strokeWidth="1.5" android:strokeColor="#64748B"
+        android:strokeLineCap="round"/>
+</vector>

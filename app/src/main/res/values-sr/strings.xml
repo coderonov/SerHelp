@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SerHelp</string>
+    <string name="subtitle">SSH Менаџер сервера</string>
+    <string name="no_servers_title">Нема сервера</string>
+    <string name="no_servers_subtitle">Притисните + да додате</string>
+    <string name="servers_count">%d сервера</string>
+    <string name="add_server">Додај сервер</string>
+    <string name="edit_server">Уреди сервер</string>
+    <string name="new_server">Нови сервер</string>
+
+    <string name="field_name">Назив сервера</string>
+    <string name="field_host">Хост (IP или домен)</string>
+    <string name="field_port">Порт</string>
+    <string name="field_username">Корисничко име</string>
+    <string name="field_password">Лозинка</string>
+    <string name="field_description">Опис (необавезно)</string>
+    <string name="save">Сачувај</string>
+    <string name="cancel">Откажи</string>
+    <string name="delete">Обриши</string>
+    <string name="confirm_delete">Обрисати сервер?</string>
+    <string name="confirm_delete_msg">Ова радња се не може поништити.</string>
+    <string name="saved">Сачувано</string>
+    <string name="editing">Измена</string>
+    <string name="required_field">Обавезно поље</string>
+
+    <string name="connect">Повежи се</string>
+    <string name="disconnect">Прекини везу</string>
+    <string name="terminal">Терминал</string>
+    <string name="refresh">Освежи</string>
+    <string name="connecting">Повезивање…</string>
+    <string name="connected_to">Повезано на %s</string>
+    <string name="disconnected">Прекинута веза</string>
+    <string name="error_prefix">Грешка: %s</string>
+    <string name="not_connected">Нема везе</string>
+
+    <string name="cpu">CPU</string>
+    <string name="ram">RAM</string>
+    <string name="disk">ДИСК</string>
+    <string name="network">МРЕЖА</string>
+    <string name="load">ОПТЕРЕЋЕЊЕ</string>
+    <string name="system_info">СИСТЕМ</string>
+    <string name="top_processes">ТОП ПРОЦЕСИ</string>
+    <string name="connections">Везе</string>
+
+    <string name="label_os">ОС</string>
+    <string name="label_kernel">Кернел</string>
+    <string name="label_uptime">Рад</string>
+    <string name="label_hostname">Хост</string>
+    <string name="label_cpu">Процесор</string>
+    <string name="label_cores">Језгра</string>
+    <string name="label_procs">Процеси</string>
+    <string name="label_ip">IP</string>
+
+    <string name="cmd_hint">Унесите команду…</string>
+    <string name="clear_terminal">Очисти</string>
+    <string name="terminal_connected">✓ Повезано!\n\n</string>
+    <string name="terminal_connecting">Повезивање на %s…\n</string>
+    <string name="checking">Провера…</string>
+    <string name="online">Повезано</string>
+    <string name="unavailable">Недоступан</string>
+    <string name="connecting_to">Повезивање на</string>
+    <string name="connected">Повезано</string>
+    <string name="error">Грешка</string>
+    <string name="no_connection">Нема везе</string>
+    <string name="session_closed">Сесија затворена</string>
+
+    <string name="settings">Подешавања</string>
+    <string name="language">Језик</string>
+    <string name="choose_language">Изаберите језик</string>
+    <string name="lang_english">English</string>
+    <string name="lang_russian">Русский</string>
+    <string name="lang_serbian">Srpski</string>
+    <string name="app_restart_msg">Апликација ће се поново покренути</string>
+    <string name="auto_connect">Ауто-повезивање</string>
+    <string name="auto_connect_desc">Аутоматски провери сервере при покретању</string>
+    <string name="keep_connections">Очукај везе</string>
+    <string name="keep_connections_desc">Одржавај SSH сесије у позадини</string>
+    <string name="about">О апликацији</string>
+    <string name="info_package">Пакет</string>
+    <string name="info_version_name">Верзија</string>
+    <string name="info_android">Android</string>
+    <string name="info_device">Уређај</string>
+    <string name="made_with">Направљено са ❤️</string>
+    <string name="creator_handle">@nektorik</string>
+</resources>

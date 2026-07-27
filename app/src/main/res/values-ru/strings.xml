@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SerHelp</string>
+    <string name="subtitle">SSH Менеджер серверов</string>
+    <string name="no_servers_title">Нет серверов</string>
+    <string name="no_servers_subtitle">Нажмите + чтобы добавить</string>
+    <string name="servers_count">%d серверов</string>
+    <string name="add_server">Добавить сервер</string>
+    <string name="edit_server">Редактирование</string>
+    <string name="new_server">Новый сервер</string>
+
+    <string name="field_name">Название сервера</string>
+    <string name="field_host">Хост (IP или домен)</string>
+    <string name="field_port">Порт</string>
+    <string name="field_username">Имя пользователя</string>
+    <string name="field_password">Пароль</string>
+    <string name="field_description">Описание (необязательно)</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="delete">Удалить</string>
+    <string name="confirm_delete">Удалить сервер?</string>
+    <string name="confirm_delete_msg">Это действие нельзя отменить.</string>
+    <string name="saved">Сохранено</string>
+    <string name="editing">Редактирование</string>
+    <string name="required_field">Обязательное поле</string>
+
+    <string name="connect">Подключиться</string>
+    <string name="disconnect">Отключиться</string>
+    <string name="terminal">Терминал</string>
+    <string name="refresh">Обновить</string>
+    <string name="connecting">Подключение…</string>
+    <string name="connected_to">Подключено к %s</string>
+    <string name="disconnected">Отключено</string>
+    <string name="error_prefix">Ошибка: %s</string>
+    <string name="not_connected">Нет подключения</string>
+
+    <string name="cpu">CPU</string>
+    <string name="ram">RAM</string>
+    <string name="disk">ДИСК</string>
+    <string name="network">СЕТЬ</string>
+    <string name="load">НАГРУЗКА</string>
+    <string name="system_info">СИСТЕМА</string>
+    <string name="top_processes">ТОП ПРОЦЕССЫ</string>
+    <string name="connections">Соед.</string>
+
+    <string name="label_os">ОС</string>
+    <string name="label_kernel">Ядро</string>
+    <string name="label_uptime">Аптайм</string>
+    <string name="label_hostname">Имя хоста</string>
+    <string name="label_cpu">Процессор</string>
+    <string name="label_cores">Ядра</string>
+    <string name="label_procs">Процессы</string>
+    <string name="label_ip">IP</string>
+
+    <string name="cmd_hint">Введите команду…</string>
+    <string name="clear_terminal">Очистить</string>
+    <string name="terminal_connected">✓ Подключено!\n\n</string>
+    <string name="terminal_connecting">Подключение к %s…\n</string>
+    <string name="checking">Проверка…</string>
+    <string name="online">Подключено</string>
+    <string name="unavailable">Недоступен</string>
+    <string name="connecting_to">Подключение к</string>
+    <string name="connected">Подключено</string>
+    <string name="error">Ошибка</string>
+    <string name="no_connection">Нет подключения</string>
+    <string name="session_closed">Сессия закрыта</string>
+
+    <string name="settings">Настройки</string>
+    <string name="language">Язык</string>
+    <string name="choose_language">Выберите язык</string>
+    <string name="lang_english">English</string>
+    <string name="lang_russian">Русский</string>
+    <string name="lang_serbian">Srpski</string>
+    <string name="app_restart_msg">Приложение перезапустится для смены языка</string>
+    <string name="auto_connect">Автоподключение при запуске</string>
+    <string name="auto_connect_desc">Проверять все серверы при открытии</string>
+    <string name="keep_connections">Хранить соединения</string>
+    <string name="keep_connections_desc">Поддерживать SSH сессии в фоне</string>
+    <string name="about">О приложении</string>
+    <string name="info_package">Пакет</string>
+    <string name="info_version_name">Версия</string>
+    <string name="info_android">Android</string>
+    <string name="info_device">Устройство</string>
+    <string name="made_with">Сделано с ❤️</string>
+    <string name="creator_handle">@nektorik</string>
+</resources>
