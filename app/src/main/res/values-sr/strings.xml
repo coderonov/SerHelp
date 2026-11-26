@@ -41,6 +41,14 @@
     <string name="load">ОПТЕРЕЋЕЊЕ</string>
     <string name="system_info">СИСТЕМ</string>
     <string name="top_processes">ТОП ПРОЦЕСИ</string>
+    <string name="processes_title">Процеси и сервиси</string>
+    <string name="btn_processes">Процеси</string>
+    <string name="view_all">Сви →</string>
+    <string name="search_processes">Претрага по имену или PID…</string>
+    <string name="sort_cpu">По CPU</string>
+    <string name="sort_ram">По RAM</string>
+    <string name="live_updating">LIVE</string>
+    <string name="processes_count">Приказано: %d</string>
     <string name="connections">Везе</string>
 
     <string name="label_os">ОС</string>
@@ -74,7 +82,7 @@
     <string name="app_restart_msg">Апликација ће се поново покренути</string>
     <string name="auto_connect">Ауто-повезивање</string>
     <string name="auto_connect_desc">Аутоматски провери сервере при покретању</string>
-    <string name="keep_connections">Очукај везе</string>
+    <string name="keep_connections">Очувај везе</string>
     <string name="keep_connections_desc">Одржавај SSH сесије у позадини</string>
     <string name="about">О апликацији</string>
     <string name="info_package">Пакет</string>
@@ -83,4 +91,6 @@
     <string name="info_device">Уређај</string>
     <string name="made_with">Направљено са ❤️</string>
     <string name="creator_handle">@nektorik</string>
+    <string name="source_code">Изворни код</string>
+    <string name="github_repo">github.com/coderonov/SerHelp</string>
 </resources>

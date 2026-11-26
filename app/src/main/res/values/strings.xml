@@ -26,7 +26,7 @@
 
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>
-
+    <string name="terminal">Terminal</string>
     <string name="refresh">Refresh</string>
     <string name="connecting">Connecting…</string>
     <string name="connected_to">Connected to %s</string>
@@ -41,6 +41,14 @@
     <string name="load">LOAD</string>
     <string name="system_info">SYSTEM</string>
     <string name="top_processes">TOP PROCESSES</string>
+    <string name="processes_title">Processes &amp; Services</string>
+    <string name="btn_processes">Processes</string>
+    <string name="view_all">View all →</string>
+    <string name="search_processes">Search by name or PID…</string>
+    <string name="sort_cpu">By CPU</string>
+    <string name="sort_ram">By RAM</string>
+    <string name="live_updating">LIVE</string>
+    <string name="processes_count">%d active</string>
     <string name="connections">Conn</string>
 
     <string name="label_os">OS</string>
@@ -65,7 +73,6 @@
     <string name="no_connection">No connection</string>
     <string name="session_closed">Session closed</string>
 
-    <!-- Settings -->
     <string name="settings">Settings</string>
     <string name="language">Language</string>
     <string name="choose_language">Choose language</string>
@@ -84,4 +91,6 @@
     <string name="info_device">Device</string>
     <string name="made_with">Made with ❤️</string>
     <string name="creator_handle">@nektorik</string>
+    <string name="source_code">Source code</string>
+    <string name="github_repo">github.com/coderonov/SerHelp</string>
 </resources>

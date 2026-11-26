@@ -57,24 +57,46 @@ public class MainActivity extends BaseActivity {
         swipe.setProgressBackgroundColorSchemeColor(0xFF0F1419);
         swipe.setOnRefreshListener(() -> {
             loadServers();
-            checkAllServers();
+            checkAllServers(true);
         });
 
         loadServers();
-        checkAllServers();
+        if (SettingsActivity.isAutoConnect(this)) {
+            checkAllServers(false);
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         loadServers();
+        syncConnectedStatuses();
         if (SettingsActivity.isAutoConnect(this)) {
-            checkAllServers();
+            checkAllServers(false);
         }
+    }
+
+    private void syncConnectedStatuses() {
+        ConnectionManager cm = ConnectionManager.getInstance();
+        for (int i = 0; i < servers.size(); i++) {
+            ServerModel s = servers.get(i);
+            if (cm.isConnected(s.getId())) {
+                s.setStatus(ServerModel.STATUS_ONLINE);
+                s.setStatusText(getString(R.string.online));
+            }
+        }
+        adapter.notifyDataSetChanged();
     }
 
     private void loadServers() {
         servers = ServerStorage.load(this);
+        ConnectionManager cm = ConnectionManager.getInstance();
+        for (ServerModel s : servers) {
+            if (cm.isConnected(s.getId())) {
+                s.setStatus(ServerModel.STATUS_ONLINE);
+                s.setStatusText(getString(R.string.online));
+            }
+        }
         adapter.updateList(servers);
 
         if (servers.isEmpty()) {
@@ -90,44 +112,68 @@ public class MainActivity extends BaseActivity {
         swipe.setRefreshing(false);
     }
 
-    private void checkAllServers() {
-        for (int i = 0; i < servers.size(); i++) {
-            ServerModel s = servers.get(i);
-            s.setStatus(ServerModel.STATUS_CONNECTING);
-            s.setStatusText(getString(R.string.checking));
-        }
-        adapter.notifyDataSetChanged();
+    private void checkAllServers(boolean forceReconnect) {
+        ConnectionManager cm = ConnectionManager.getInstance();
+        boolean keep = SettingsActivity.isKeepConnections(this);
 
         for (int i = 0; i < servers.size(); i++) {
             final ServerModel s = servers.get(i);
-            final int idx = i;
+            if (cm.isConnected(s.getId()) && !forceReconnect) {
+                s.setStatus(ServerModel.STATUS_ONLINE);
+                s.setStatusText(getString(R.string.online));
+                adapter.notifyItemChanged(i);
+                continue;
+            }
+            if (s.getStatus() == ServerModel.STATUS_CONNECTING) {
+                continue;
+            }
 
-            SshManager.quickCheck(s.getHost(), s.getPort(), s.getUsername(), s.getPassword(),
-                    "uptime -p 2>/dev/null || echo online",
-                    new SshManager.CommandCallback() {
-                        @Override
-                        public void onOutput(String output) {
-                            handler.post(() -> {
-                                s.setStatus(ServerModel.STATUS_ONLINE);
-                                String up = output.trim();
-                                if (up.startsWith("up ")) {
-                                    s.setStatusText(up);
-                                } else {
-                                    s.setStatusText(getString(R.string.online));
-                                }
-                                adapter.notifyItemChanged(idx);
-                            });
-                        }
+            s.setStatus(ServerModel.STATUS_CONNECTING);
+            s.setStatusText(getString(R.string.checking));
+            adapter.notifyItemChanged(i);
 
-                        @Override
-                        public void onError(String error) {
-                            handler.post(() -> {
-                                s.setStatus(ServerModel.STATUS_OFFLINE);
-                                s.setStatusText(getString(R.string.unavailable));
-                                adapter.notifyItemChanged(idx);
-                            });
-                        }
-                    });
+            if (keep) {
+                SshManager mgr = cm.getOrCreate(s.getId());
+                mgr.connect(s.getHost(), s.getPort(), s.getUsername(), s.getPassword(),
+                        new SshManager.ConnectCallback() {
+                            @Override
+                            public void onConnected() {
+                                handler.post(() -> updateServerStatus(s.getId(), ServerModel.STATUS_ONLINE, getString(R.string.online)));
+                            }
+
+                            @Override
+                            public void onError(String error) {
+                                cm.remove(s.getId());
+                                handler.post(() -> updateServerStatus(s.getId(), ServerModel.STATUS_OFFLINE, getString(R.string.unavailable)));
+                            }
+                        });
+            } else {
+                SshManager.quickCheck(s.getHost(), s.getPort(), s.getUsername(), s.getPassword(),
+                        "echo online",
+                        new SshManager.CommandCallback() {
+                            @Override
+                            public void onOutput(String output) {
+                                handler.post(() -> updateServerStatus(s.getId(), ServerModel.STATUS_ONLINE, getString(R.string.online)));
+                            }
+
+                            @Override
+                            public void onError(String error) {
+                                handler.post(() -> updateServerStatus(s.getId(), ServerModel.STATUS_OFFLINE, getString(R.string.unavailable)));
+                            }
+                        });
+            }
+        }
+    }
+
+    private void updateServerStatus(String serverId, int status, String text) {
+        for (int i = 0; i < servers.size(); i++) {
+            ServerModel s = servers.get(i);
+            if (s.getId().equals(serverId)) {
+                s.setStatus(status);
+                s.setStatusText(text);
+                adapter.notifyItemChanged(i);
+                break;
+            }
         }
     }
 }

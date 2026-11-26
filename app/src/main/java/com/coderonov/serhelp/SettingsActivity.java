@@ -8,9 +8,10 @@ import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -84,6 +85,7 @@ public class SettingsActivity extends BaseActivity {
 
         findViewById(R.id.rowLanguage).setOnClickListener(v -> showLanguageDialog());
         findViewById(R.id.tvCreator).setOnClickListener(v -> openTelegram());
+        findViewById(R.id.rowGithub).setOnClickListener(v -> openGithub());
 
         android.widget.CompoundButton swKeep = findViewById(R.id.switchKeepConnections);
         swKeep.setChecked(isKeepConnections(this));
@@ -91,6 +93,14 @@ public class SettingsActivity extends BaseActivity {
             saveKeepConnections(this, swKeep.isChecked());
         });
         findViewById(R.id.rowKeepConnections).setOnClickListener(v -> swKeep.setChecked(!swKeep.isChecked()));
+    }
+
+    private void openGithub() {
+        try {
+            Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/coderonov/SerHelp"));
+            web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(web);
+        } catch (Exception ignored) {}
     }
 
     private void openTelegram() {
@@ -126,23 +136,47 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void showLanguageDialog() {
-        String[] langs = {"English", "Русский", "Srpski"};
-        String[] codes = {"en", "ru", "sr"};
-        String current = getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LANG, "en");
-        int checked = 0;
-        for (int i = 0; i < codes.length; i++) {
-            if (codes[i].equals(current)) { checked = i; break; }
+        String current = getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LANG, "default");
+        if ("default".equals(current)) {
+            String sys = Locale.getDefault().getLanguage();
+            current = ("ru".equals(sys) || "sr".equals(sys)) ? sys : "en";
         }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.choose_language)
-                .setSingleChoiceItems(langs, checked, (d, w) -> {
-                    getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                            .edit().putString(KEY_LANG, codes[w]).apply();
-                    d.dismiss();
-                    Toast.makeText(this, R.string.app_restart_msg, Toast.LENGTH_SHORT).show();
-                    recreate();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        View view = getLayoutInflater().inflate(R.layout.dialog_language, null);
+        sheet.setContentView(view);
+
+        View optEn = view.findViewById(R.id.optEn);
+        View optRu = view.findViewById(R.id.optRu);
+        View optSr = view.findViewById(R.id.optSr);
+        View checkEn = view.findViewById(R.id.checkEn);
+        View checkRu = view.findViewById(R.id.checkRu);
+        View checkSr = view.findViewById(R.id.checkSr);
+
+        if ("ru".equals(current)) {
+            optRu.setBackgroundResource(R.drawable.bg_glass_card_online);
+            checkRu.setVisibility(View.VISIBLE);
+        } else if ("sr".equals(current)) {
+            optSr.setBackgroundResource(R.drawable.bg_glass_card_online);
+            checkSr.setVisibility(View.VISIBLE);
+        } else {
+            optEn.setBackgroundResource(R.drawable.bg_glass_card_online);
+            checkEn.setVisibility(View.VISIBLE);
+        }
+
+        optEn.setOnClickListener(v -> applyLanguage("en", sheet));
+        optRu.setOnClickListener(v -> applyLanguage("ru", sheet));
+        optSr.setOnClickListener(v -> applyLanguage("sr", sheet));
+        sheet.show();
+    }
+
+    private void applyLanguage(String code, BottomSheetDialog sheet) {
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_LANG, code).commit();
+        sheet.dismiss();
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 }

@@ -1,7 +1,15 @@
 package com.coderonov.serhelp;
 
-import com.jcraft.jsch.*;
-import java.io.*;
+import com.jcraft.jsch.ChannelExec;
+import com.jcraft.jsch.ChannelShell;
+import com.jcraft.jsch.JSch;
+import com.jcraft.jsch.Session;
+import com.jcraft.jsch.UIKeyboardInteractive;
+import com.jcraft.jsch.UserInfo;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -9,6 +17,7 @@ import java.util.concurrent.Executors;
 public class SshManager {
     private Session session;
     private final ExecutorService executor = Executors.newCachedThreadPool();
+    private static final ExecutorService QUICK_CHECK_EXECUTOR = Executors.newFixedThreadPool(4);
 
     public interface ConnectCallback {
         void onConnected();
@@ -20,23 +29,46 @@ public class SshManager {
         void onError(String error);
     }
 
+    public interface ShellCallback {
+        void onData(String data);
+        void onError(String error);
+        void onClosed();
+    }
+
+    private ChannelShell shellChannel;
+    private OutputStream shellInput;
+    private Thread shellReader;
+
     public boolean isConnected() {
         return session != null && session.isConnected();
+    }
+
+    private static Session createConfiguredSession(String host, int port, String user, String password, int timeoutMs) throws Exception {
+        JSch jsch = new JSch();
+        Session s = jsch.getSession(user, host, port);
+        if (password != null && !password.isEmpty()) {
+            s.setPassword(password);
+        }
+        Properties config = new Properties();
+        config.put("StrictHostKeyChecking", "no");
+        config.put("PreferredAuthentications", "password,keyboard-interactive,publickey");
+        s.setConfig(config);
+        s.setUserInfo(new PasswordUserInfo(password));
+        s.setTimeout(timeoutMs);
+        s.setServerAliveInterval(15000);
+        s.setServerAliveCountMax(3);
+        return s;
     }
 
     public void connect(String host, int port, String user, String password, ConnectCallback cb) {
         executor.execute(() -> {
             try {
-                JSch jsch = new JSch();
-                session = jsch.getSession(user, host, port);
-                session.setPassword(password);
-                Properties config = new Properties();
-                config.put("StrictHostKeyChecking", "no");
-                session.setConfig(config);
-                session.setTimeout(8000);
-                session.connect(8000);
+                disconnect();
+                session = createConfiguredSession(host, port, user, password, 10000);
+                session.connect(10000);
                 cb.onConnected();
             } catch (Exception e) {
+                session = null;
                 cb.onError(e.getMessage() != null ? e.getMessage() : "Connection failed");
             }
         });
@@ -44,87 +76,91 @@ public class SshManager {
 
     public void executeCommand(String command, CommandCallback cb) {
         executor.execute(() -> {
-            if (session == null || !session.isConnected()) {
+            Session activeSession = this.session;
+            if (activeSession == null || !activeSession.isConnected()) {
                 cb.onError("Not connected");
                 return;
             }
             ChannelExec channel = null;
             try {
-                channel = (ChannelExec) session.openChannel("exec");
+                channel = (ChannelExec) activeSession.openChannel("exec");
                 channel.setCommand(command);
-                channel.setErrStream(null);
-
+                channel.setInputStream(null);
                 InputStream in = channel.getInputStream();
                 InputStream err = channel.getErrStream();
-                channel.connect(5000);
+                channel.connect(6000);
 
-                StringBuilder out = new StringBuilder();
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
                 byte[] buf = new byte[4096];
                 while (true) {
                     while (in.available() > 0) {
                         int len = in.read(buf);
                         if (len < 0) break;
-                        out.append(new String(buf, 0, len));
+                        out.write(buf, 0, len);
                     }
                     while (err.available() > 0) {
                         int len = err.read(buf);
                         if (len < 0) break;
-                        out.append(new String(buf, 0, len));
+                        out.write(buf, 0, len);
                     }
-                    if (channel.isClosed()) break;
-                    Thread.sleep(50);
+                    if (channel.isClosed()) {
+                        if (in.available() > 0 || err.available() > 0) continue;
+                        break;
+                    }
+                    Thread.sleep(20);
                 }
-                cb.onOutput(out.toString());
+                cb.onOutput(out.toString(StandardCharsets.UTF_8.name()));
             } catch (Exception e) {
                 cb.onError(e.getMessage() != null ? e.getMessage() : "Command failed");
             } finally {
-                if (channel != null) try { channel.disconnect(); } catch (Exception ignored) {}
+                if (channel != null) {
+                    try { channel.disconnect(); } catch (Exception ignored) {}
+                }
             }
         });
     }
 
     public static void quickCheck(String host, int port, String user, String password,
                                   String command, CommandCallback cb) {
-        new Thread(() -> {
+        QUICK_CHECK_EXECUTOR.execute(() -> {
             Session s = null;
             ChannelExec ch = null;
             try {
-                JSch jsch = new JSch();
-                s = jsch.getSession(user, host, port);
-                s.setPassword(password);
-                Properties config = new Properties();
-                config.put("StrictHostKeyChecking", "no");
-                s.setConfig(config);
-                s.setTimeout(5000);
-                s.connect(5000);
+                s = createConfiguredSession(host, port, user, password, 6000);
+                s.connect(6000);
 
                 ch = (ChannelExec) s.openChannel("exec");
                 ch.setCommand(command);
+                ch.setInputStream(null);
                 InputStream in = ch.getInputStream();
-                ch.connect(3000);
+                ch.connect(4000);
 
-                StringBuilder out = new StringBuilder();
-                byte[] buf = new byte[4096];
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[2048];
                 while (true) {
                     while (in.available() > 0) {
                         int len = in.read(buf);
                         if (len < 0) break;
-                        out.append(new String(buf, 0, len));
+                        out.write(buf, 0, len);
                     }
-                    if (ch.isClosed()) break;
-                    Thread.sleep(50);
+                    if (ch.isClosed()) {
+                        if (in.available() > 0) continue;
+                        break;
+                    }
+                    Thread.sleep(20);
                 }
-                cb.onOutput(out.toString());
+                cb.onOutput(out.toString(StandardCharsets.UTF_8.name()));
             } catch (Exception e) {
                 cb.onError(e.getMessage() != null ? e.getMessage() : "Failed");
             } finally {
                 if (ch != null) try { ch.disconnect(); } catch (Exception ignored) {}
                 if (s != null) try { s.disconnect(); } catch (Exception ignored) {}
             }
-        }).start();
+        });
     }
 
     public void disconnect() {
+        closeShell();
         if (session != null) {
             try { session.disconnect(); } catch (Exception ignored) {}
             session = null;
@@ -135,16 +171,6 @@ public class SshManager {
         disconnect();
         executor.shutdownNow();
     }
-
-    public interface ShellCallback {
-        void onData(String data);
-        void onError(String error);
-        void onClosed();
-    }
-
-    private ChannelShell shellChannel;
-    private OutputStream shellInput;
-    private Thread shellReader;
 
     public boolean isShellOpen() {
         return shellChannel != null && shellChannel.isConnected();
@@ -192,17 +218,18 @@ public class SshManager {
                                     System.arraycopy(data, safeEnd, pending, 0, pending.length);
                                 }
                                 if (safeEnd > 0) {
-                                    cb.onData(new String(data, 0, safeEnd, "UTF-8"));
+                                    cb.onData(new String(data, 0, safeEnd, StandardCharsets.UTF_8));
                                 }
                             } else {
-                                if (shellChannel.isClosed()) break;
+                                if (shellChannel == null || shellChannel.isClosed()) break;
                                 Thread.sleep(10);
                             }
                         }
                         if (pending.length > 0) {
-                            cb.onData(new String(pending, "UTF-8"));
+                            cb.onData(new String(pending, StandardCharsets.UTF_8));
                         }
                         cb.onClosed();
+                    } catch (InterruptedException ignored) {
                     } catch (Exception e) {
                         cb.onError(e.getMessage() != null ? e.getMessage() : "Shell read error");
                     }
@@ -219,7 +246,7 @@ public class SshManager {
         executor.execute(() -> {
             try {
                 if (shellInput != null) {
-                    shellInput.write(data.getBytes("UTF-8"));
+                    shellInput.write(data.getBytes(StandardCharsets.UTF_8));
                     shellInput.flush();
                 }
             } catch (Exception ignored) {}
@@ -232,16 +259,15 @@ public class SshManager {
             int i = len - back;
             int b = data[i] & 0xFF;
             if ((b & 0x80) == 0) {
-                return (back == 1) ? len : len;
+                return len;
             }
             if ((b & 0xC0) == 0xC0) {
                 int expected;
-                if      ((b & 0xE0) == 0xC0) expected = 2;
+                if ((b & 0xE0) == 0xC0) expected = 2;
                 else if ((b & 0xF0) == 0xE0) expected = 3;
                 else if ((b & 0xF8) == 0xF0) expected = 4;
                 else return len;
-                int have = back;
-                if (have >= expected) return len;
+                if (back >= expected) return len;
                 return i;
             }
         }
@@ -255,11 +281,40 @@ public class SshManager {
     }
 
     public void closeShell() {
-        if (shellReader != null) shellReader.interrupt();
+        if (shellReader != null) {
+            shellReader.interrupt();
+            shellReader = null;
+        }
         if (shellChannel != null) {
             try { shellChannel.disconnect(); } catch (Exception ignored) {}
             shellChannel = null;
         }
         shellInput = null;
+    }
+
+    private static class PasswordUserInfo implements UserInfo, UIKeyboardInteractive {
+        private final String password;
+
+        PasswordUserInfo(String password) {
+            this.password = password;
+        }
+
+        @Override public String getPassphrase() { return null; }
+        @Override public String getPassword() { return password; }
+        @Override public boolean promptPassword(String message) { return password != null; }
+        @Override public boolean promptPassphrase(String message) { return false; }
+        @Override public boolean promptYesNo(String message) { return true; }
+        @Override public void showMessage(String message) {}
+
+        @Override
+        public String[] promptKeyboardInteractive(String destination, String name, String instruction,
+                                                  String[] prompt, boolean[] echo) {
+            if (prompt == null || prompt.length == 0 || password == null) return null;
+            String[] response = new String[prompt.length];
+            for (int i = 0; i < prompt.length; i++) {
+                response[i] = password;
+            }
+            return response;
+        }
     }
 }

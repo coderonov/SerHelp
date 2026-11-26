@@ -31,6 +31,8 @@
 
         <activity android:name="com.coderonov.serhelp.ServerDetailActivity" android:exported="false" />
 
+        <activity android:name="com.coderonov.serhelp.ProcessesActivity" android:exported="false" />
+
         <activity android:name="com.coderonov.serhelp.SettingsActivity" android:exported="false" />
 
     </application>

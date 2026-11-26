@@ -1,7 +1,6 @@
 package com.coderonov.serhelp;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
@@ -13,20 +12,37 @@ public class ServerStorage {
 
     public static List<ServerModel> load(Context ctx) {
         List<ServerModel> list = new ArrayList<>();
+        boolean needsMigration = false;
         try {
             String json = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                     .getString(KEY, "[]");
             JSONArray arr = new JSONArray(json);
             for (int i = 0; i < arr.length(); i++) {
-                list.add(ServerModel.fromJson(arr.getJSONObject(i)));
+                JSONObject obj = arr.getJSONObject(i);
+                String rawPass = obj.optString("password", "");
+                if (!rawPass.isEmpty() && !CryptoManager.isEncrypted(rawPass)) {
+                    needsMigration = true;
+                }
+                ServerModel model = ServerModel.fromJson(obj);
+                model.setPassword(CryptoManager.decrypt(rawPass));
+                list.add(model);
             }
         } catch (Exception ignored) {}
+        if (needsMigration) {
+            save(ctx, list);
+        }
         return list;
     }
 
     public static void save(Context ctx, List<ServerModel> list) {
         JSONArray arr = new JSONArray();
-        for (ServerModel s : list) arr.put(s.toJson());
+        for (ServerModel s : list) {
+            JSONObject obj = s.toJson();
+            try {
+                obj.put("password", CryptoManager.encrypt(s.getPassword()));
+            } catch (Exception ignored) {}
+            arr.put(obj);
+        }
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(KEY, arr.toString()).apply();
     }

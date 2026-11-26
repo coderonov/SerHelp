@@ -16,6 +16,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.VH> {
 
     private List<ServerModel> items;
     private OnItemClick listener;
+    private int lastAnimatedPos = -1;
 
     public ServerAdapter(List<ServerModel> items, OnItemClick listener) {
         this.items = items;
@@ -24,6 +25,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.VH> {
 
     public void updateList(List<ServerModel> newItems) {
         this.items = newItems;
+        this.lastAnimatedPos = -1;
         notifyDataSetChanged();
     }
 
@@ -53,7 +55,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.VH> {
             h.iconBg.setBackgroundResource(R.drawable.bg_icon_circle_online);
             h.tvStatus.setVisibility(View.VISIBLE);
             h.tvStatus.setText(s.getStatusText() != null && !s.getStatusText().isEmpty()
-                    ? s.getStatusText() : "Подключено");
+                    ? s.getStatusText() : h.itemView.getContext().getString(R.string.connected));
             h.tvStatus.setTextColor(0xFF4ADE80);
         } else if (status == ServerModel.STATUS_CONNECTING) {
             h.dot.setBackgroundResource(R.drawable.bg_status_connecting);
@@ -77,6 +79,19 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.VH> {
         }
 
         h.cardRoot.setOnClickListener(v -> listener.onClick(s));
+
+        int adapterPos = h.getBindingAdapterPosition();
+        if (adapterPos > lastAnimatedPos) {
+            h.itemView.setAlpha(0f);
+            h.itemView.setTranslationY(24f);
+            h.itemView.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(260)
+                    .setStartDelay(Math.min(adapterPos, 6) * 35L)
+                    .start();
+            lastAnimatedPos = adapterPos;
+        }
     }
 
     @Override public int getItemCount() { return items.size(); }

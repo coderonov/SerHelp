@@ -84,10 +84,11 @@ public class TerminalActivity extends BaseActivity {
                 | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         setContentView(R.layout.activity_terminal);
 
-        ssh = new SshManager();
         String id = getIntent().getStringExtra("server_id");
         server = ServerStorage.findById(this, id);
         if (server == null) { finish(); return; }
+        ConnectionManager cm = ConnectionManager.getInstance();
+        ssh = cm.getOrCreate(server.getId());
 
         tvOutput = findViewById(R.id.tvOutput);
         tvTitle = findViewById(R.id.tvTitle);
@@ -323,6 +324,12 @@ public class TerminalActivity extends BaseActivity {
     }
 
     private void connectSsh() {
+        if (ssh.isConnected()) {
+            viewDot.setBackgroundResource(R.drawable.bg_status_online);
+            appendSuccess("Connected!\n\n");
+            openShell();
+            return;
+        }
         viewDot.setBackgroundResource(R.drawable.bg_status_connecting);
         appendInfo("Connecting to " + server.getHost() + "...\n");
         refreshDisplay();
@@ -596,7 +603,9 @@ public class TerminalActivity extends BaseActivity {
         stopCursorBlink();
         if (ssh != null) {
             ssh.closeShell();
-            ssh.shutdown();
+            if (!SettingsActivity.isKeepConnections(this) && server != null) {
+                ConnectionManager.getInstance().remove(server.getId());
+            }
         }
     }
 }

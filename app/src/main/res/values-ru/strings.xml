@@ -41,6 +41,14 @@
     <string name="load">НАГРУЗКА</string>
     <string name="system_info">СИСТЕМА</string>
     <string name="top_processes">ТОП ПРОЦЕССЫ</string>
+    <string name="processes_title">Процессы и сервисы</string>
+    <string name="btn_processes">Процессы</string>
+    <string name="view_all">Все →</string>
+    <string name="search_processes">Поиск по имени или PID…</string>
+    <string name="sort_cpu">По CPU</string>
+    <string name="sort_ram">По ОЗУ</string>
+    <string name="live_updating">LIVE</string>
+    <string name="processes_count">Показано: %d</string>
     <string name="connections">Соед.</string>
 
     <string name="label_os">ОС</string>
@@ -83,4 +91,6 @@
     <string name="info_device">Устройство</string>
     <string name="made_with">Сделано с ❤️</string>
     <string name="creator_handle">@nektorik</string>
+    <string name="source_code">Исходный код</string>
+    <string name="github_repo">github.com/coderonov/SerHelp</string>
 </resources>

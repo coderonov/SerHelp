@@ -1,93 +1,85 @@
-# SerHelp 🖥️
+# SerHelp
 
-**SerHelp** — Android-приложение для управления SSH-серверами прямо с телефона.
+Android-приложение для управления и мониторинга SSH-серверов.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Android-8.0%2B-brightgreen?logo=android" />
-  <img src="https://img.shields.io/badge/Version-0.1.0-blue" />
-  <img src="https://img.shields.io/badge/Language-Java-orange?logo=java" />
-  <img src="https://img.shields.io/badge/License-MIT-lightgrey" />
-</p>
+![Android](https://img.shields.io/badge/Android-8.0%2B-brightgreen)
+![Version](https://img.shields.io/badge/Version-0.1.2-blue)
+![Language](https://img.shields.io/badge/Language-Java-orange)
+![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
----
+## Возможности
 
-## ✨ Возможности
+- Управление SSH-профилями (добавление, редактирование, удаление) с шифрованием паролей через Android Keystore (AES-GCM).
+- Автоматическое подключение и удержание активных SSH-сессий при переключении между экранами.
+- Мониторинг ресурсов в реальном времени без лишней нагрузки на сервер: CPU, RAM, диск, сеть (TX/RX и соединения), Load Average, Ping (min/max) и информация о системе.
+- Поддержка серверов на Linux, Windows (OpenSSH) и macOS.
+- Отдельный экран процессов и сервисов с поиском, сортировкой по CPU или ОЗУ и отображением PID.
+- Встроенный терминал (`xterm-256color`, ANSI-цвета, история команд, быстрые клавиши).
+- Локализация: English, Русский, Srpski.
 
-- 📋 **Управление серверами** — добавляй, редактируй, удаляй SSH-профили
-- 📊 **Мониторинг** — CPU, RAM, диск, сеть, load average в реальном времени
-- 💻 **Интерактивный терминал** — полноценный shell с xterm-256color, ANSI-цветами (256 + truecolor), историей команд, Tab-автодополнением
-- 🌍 **Локализация** — English, Русский, Српски
-- ⚙️ **Настройки** — язык, показ/скрытие кнопки терминала
-- 🎨 **Glassmorphism UI** — тёмная тема с эффектами стекла
+## Системные требования
 
----
+- Android 8.0+ (API 26+)
+- SSH-сервер с поддержкой парольной или keyboard-interactive аутентификации
 
-## 📱 Системные требования
+## Сборка из исходников
 
-- Android **8.0+** (API 26+)
-- SSH-сервер с парольной аутентификацией
-
----
-
-## 🚀 Установка
-
-### Готовый APK
-Скачай [SerHelp-v0.1.0.apk](../../releases/latest) из раздела Releases и установи на устройство.
-
-> ⚙️ Разреши установку из неизвестных источников: **Настройки → Безопасность → Неизвестные источники**
-
-### Сборка из исходников
 ```bash
-git clone https://github.com/kaongiva123/SerHelp.git
+git clone https://github.com/coderonov/SerHelp.git
 cd SerHelp
 ./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
 ```
 
----
+Готовый APK появится в `app/build/outputs/apk/debug/app-debug.apk`.
 
-## 🛠️ Стек технологий
+## Стек
 
-| Технология | Описание |
+| Компонент | Назначение |
 |---|---|
 | Java 11 | Основной язык |
-| JSch 0.1.55 | SSH-подключение |
-| Material3 | UI-компоненты |
-| SharedPreferences | Хранение настроек |
-| Gson | Сериализация серверов |
+| mwiede/jsch 0.2.21 | SSH-клиент |
+| Android Keystore (AES-GCM) | Шифрование паролей |
+| Material 3 | Интерфейс |
+| SharedPreferences | Локальное хранилище |
 
----
-
-## 📂 Структура проекта
+## Структура проекта
 
 ```
-app/src/main/java/com/example/serhelp/
-├── MainActivity.java          # Список серверов
-├── AddEditServerActivity.java # Добавление/редактирование
-├── ServerDetailActivity.java  # Мониторинг сервера
-├── TerminalActivity.java      # Интерактивный терминал
-├── SettingsActivity.java      # Настройки + о приложении
-├── BaseActivity.java          # Базовый класс (локаль)
-├── SshManager.java            # SSH: connect, exec, shell
-├── ServerModel.java           # Модель сервера
-├── ServerStorage.java         # Хранение серверов
-└── ServerAdapter.java         # RecyclerView адаптер
+app/src/main/java/com/coderonov/serhelp/
+├── MainActivity.java
+├── AddEditServerActivity.java
+├── ServerDetailActivity.java
+├── ProcessesActivity.java
+├── TerminalActivity.java
+├── SettingsActivity.java
+├── BaseActivity.java
+├── SshManager.java
+├── ConnectionManager.java
+├── CryptoManager.java
+├── ServerModel.java
+├── ServerStorage.java
+├── ServerAdapter.java
+├── ProcessAdapter.java
+└── HiddenTerminalInput.java
 ```
 
----
+## Поддержать проект
 
-## 📸 Скриншоты
+Если приложение оказалось полезным, вы можете поддержать разработку:
 
-> *(будут добавлены)*
+| Сеть / Валюта | Адрес кошелька |
+|---|---|
+| TON | `UQD7xHLVMrWB9Nmy5o09svMdKnJY90prWQRzNkwV9zsSWxc2` |
+| USDT (TON) | `UQD7xHLVMrWB9Nmy5o09svMdKnJY90prWQRzNkwV9zsSWxc2` |
+| USDT (TRC-20) | `TELBrE9wdjkVpQP1XTn7GNANW2joTBnYnK` |
+| Bitcoin (BTC) | `bc1pk5fjzsycgrgkhyj0e9390q4mpu6er6lsdxye2lyalf67a6n800ssh6tu59` |
+| Ethereum (ETH) | `0xD1cAbC9020569D6c84D466b602d350626EA69CCB` |
+| Solana (SOL) | `7dH8cRWYxFRqh6qMmXufhFvvyp6CSN9dJHh2iK3ry7Nz` |
 
----
+## Автор
 
-## 👤 Автор
+`@nektorik` — [Telegram](https://t.me/nektorik)
 
-**@gurenov** — [Telegram](https://t.me/gurenov)
+## Лицензия
 
----
-
-## 📄 Лицензия
-
-MIT License. Используй свободно.
+MIT License

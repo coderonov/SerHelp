@@ -48,13 +48,13 @@ public class AddEditServerActivity extends BaseActivity {
             }
             btnDelete.setOnClickListener(v -> {
                 new AlertDialog.Builder(this)
-                        .setTitle("Удалить сервер?")
-                        .setMessage("Это действие нельзя отменить")
-                        .setPositiveButton("Удалить", (d, w) -> {
+                        .setTitle(R.string.confirm_delete)
+                        .setMessage(R.string.confirm_delete_msg)
+                        .setPositiveButton(R.string.delete, (d, w) -> {
                             ServerStorage.delete(this, editId);
                             finish();
                         })
-                        .setNegativeButton("Отмена", null)
+                        .setNegativeButton(R.string.cancel, null)
                         .show();
             });
         }
@@ -70,9 +70,9 @@ public class AddEditServerActivity extends BaseActivity {
         String pass = getText(etPassword);
         String desc = getText(etDescription);
 
-        if (host.isEmpty()) { etHost.setError("Обязательное поле"); return; }
-        if (user.isEmpty()) { etUsername.setError("Обязательное поле"); return; }
-        if (pass.isEmpty()) { etPassword.setError("Обязательное поле"); return; }
+        if (host.isEmpty()) { etHost.setError(getString(R.string.required_field)); return; }
+        if (user.isEmpty()) { etUsername.setError(getString(R.string.required_field)); return; }
+        if (pass.isEmpty()) { etPassword.setError(getString(R.string.required_field)); return; }
 
         int port = 22;
         try { port = Integer.parseInt(portStr); } catch (Exception ignored) {}
