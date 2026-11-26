@@ -1,0 +1,105 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+group = 'com.coderonov.serhelp'
+version = '0.1.2'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+javafx {
+    version = '21.0.5'
+    modules = ['javafx.controls', 'javafx.graphics']
+}
+
+application {
+    mainClass = 'com.coderonov.serhelp.desktop.Launcher'
+    applicationDefaultJvmArgs = [
+        '-Dfile.encoding=UTF-8',
+        '-Dsun.stdout.encoding=UTF-8',
+        '-Dsun.stderr.encoding=UTF-8'
+    ]
+}
+
+dependencies {
+    implementation 'com.github.mwiede:jsch:0.2.21'
+    implementation 'org.json:json:20240303'
+    implementation 'net.java.dev.jna:jna:5.14.0'
+    implementation 'net.java.dev.jna:jna-platform:5.14.0'
+
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+def jpackageInputDir = layout.buildDirectory.dir("jpackage-input")
+def jpackageOutDir = layout.buildDirectory.dir("package")
+
+tasks.register('prepareJpackageInput', Sync) {
+    dependsOn tasks.named('jar')
+    into jpackageInputDir
+    from(tasks.named('jar'))
+    from(configurations.runtimeClasspath)
+}
+
+tasks.register('fatJar', Jar) {
+    dependsOn tasks.named('classes')
+    archiveFileName = 'SerHelp-all.jar'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': 'com.coderonov.serhelp.desktop.Launcher'
+    }
+    from sourceSets.main.output
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class'
+}
+
+tasks.register('buildSingleExe', Exec) {
+    dependsOn tasks.named('fatJar')
+    def csc = 'C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+    def jarFile = tasks.named('fatJar').get().archiveFile.get().asFile
+    def outExe = file("${projectDir}/SerHelp.exe")
+    def iconFile = file('src/main/resources/icons/serhelp.ico')
+    def stubCs = file('launcher/SerHelpStub.cs')
+
+    commandLine csc,
+            '/nologo',
+            '/optimize+',
+            '/target:winexe',
+            "/win32icon:${iconFile.absolutePath}",
+            "/resource:${jarFile.absolutePath},SerHelp-all.jar",
+            '/reference:System.Windows.Forms.dll',
+            "/out:${outExe.absolutePath}",
+            stubCs.absolutePath
+}
+
+tasks.register('packageExe', Exec) {
+    dependsOn tasks.named('prepareJpackageInput')
+    doFirst {
+        def outDir = jpackageOutDir.get().asFile
+        if (outDir.exists()) {
+            outDir.deleteDir()
+        }
+    }
+    def jpackageExe = file("C:/Program Files/Java/jdk-17/bin/jpackage.exe")
+    def exeCmd = jpackageExe.exists() ? jpackageExe.absolutePath : "jpackage"
+    commandLine exeCmd,
+            '--type', 'app-image',
+            '--name', 'SerHelp',
+            '--app-version', project.version.toString(),
+            '--vendor', 'coderonov',
+            '--input', jpackageInputDir.get().asFile.absolutePath,
+            '--main-jar', tasks.named('jar').get().archiveFileName.get(),
+            '--main-class', 'com.coderonov.serhelp.desktop.SerHelpDesktopApp',
+            '--icon', file('src/main/resources/icons/serhelp.ico').absolutePath,
+            '--dest', jpackageOutDir.get().asFile.absolutePath
+}
